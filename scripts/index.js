@@ -54,12 +54,39 @@ const imageModalCloseButton = imageModal.querySelector(".popup__close");
 const imageModalImage = imageModal.querySelector(".popup__image");
 const imageModalCaption = imageModal.querySelector(".popup__caption");
 
+const validationConfig = {
+  formSelector: ".popup__form",
+  inputSelector: ".popup__input",
+  submitButtonSelector: ".popup__button",
+  inactiveButtonClass: "popup__button_disabled",
+  inputErrorClass: "popup__input_type_error",
+  errorClass: "popup__error_visible",
+};
+
+function handleEscClose(evt) {
+  if (evt.key === "Escape") {
+    const openedPopup = document.querySelector(".popup_is-opened");
+
+    if (openedPopup) {
+      closeModal(openedPopup);
+    }
+  }
+}
+
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
+  document.addEventListener("keydown", handleEscClose);
 }
 
 function closeModal(modal) {
   modal.classList.remove("popup_is-opened");
+  document.removeEventListener("keydown", handleEscClose);
+}
+
+function handleOverlayClick(evt) {
+  if (evt.target === evt.currentTarget) {
+    closeModal(evt.currentTarget);
+  }
 }
 
 function handleLikeClick(evt) {
@@ -77,10 +104,7 @@ function handleImageClick(evt) {
   openModal(imageModal);
 }
 
-function getCardElement({
-  name = "Sin título",
-  link = "./images/placeholder.jpg",
-} = {}) {
+function getCardElement({ name, link }) {
   const cardElement = cardTemplate.cloneNode(true);
   const cardImage = cardElement.querySelector(".card__image");
   const cardTitle = cardElement.querySelector(".card__title");
@@ -127,24 +151,94 @@ function handleCardFormSubmit(evt) {
   evt.target.reset();
 }
 
+function showInputError(formElement, inputElement, config) {
+  const errorElement = formElement.querySelector(`#${inputElement.id}-error`);
+
+  inputElement.classList.add(config.inputErrorClass);
+  errorElement.textContent = inputElement.validationMessage;
+  errorElement.classList.add(config.errorClass);
+}
+
+function hideInputError(formElement, inputElement, config) {
+  const errorElement = formElement.querySelector(`#${inputElement.id}-error`);
+
+  inputElement.classList.remove(config.inputErrorClass);
+  errorElement.classList.remove(config.errorClass);
+  errorElement.textContent = "";
+}
+
+function checkInputValidity(formElement, inputElement, config) {
+  if (!inputElement.validity.valid) {
+    showInputError(formElement, inputElement, config);
+  } else {
+    hideInputError(formElement, inputElement, config);
+  }
+}
+
+function hasInvalidInput(inputList) {
+  return inputList.some((inputElement) => !inputElement.validity.valid);
+}
+
+function toggleButtonState(inputList, buttonElement, config) {
+  if (hasInvalidInput(inputList)) {
+    buttonElement.classList.add(config.inactiveButtonClass);
+    buttonElement.disabled = true;
+  } else {
+    buttonElement.classList.remove(config.inactiveButtonClass);
+    buttonElement.disabled = false;
+  }
+}
+
+function setEventListeners(formElement, config) {
+  const inputList = Array.from(formElement.querySelectorAll(config.inputSelector));
+  const buttonElement = formElement.querySelector(config.submitButtonSelector);
+
+  toggleButtonState(inputList, buttonElement, config);
+
+  inputList.forEach((inputElement) => {
+    inputElement.addEventListener("input", () => {
+      checkInputValidity(formElement, inputElement, config);
+      toggleButtonState(inputList, buttonElement, config);
+    });
+  });
+}
+
+function enableValidation(config) {
+  const formList = Array.from(document.querySelectorAll(config.formSelector));
+
+  formList.forEach((formElement) => {
+    formElement.addEventListener("submit", (evt) => {
+      evt.preventDefault();
+    });
+
+    setEventListeners(formElement, config);
+  });
+}
+
 profileEditButton.addEventListener("click", handleOpenEditModal);
-editProfileCloseButton.addEventListener("click", function () {
+editProfileCloseButton.addEventListener("click", () => {
   closeModal(editProfileModal);
 });
 editProfileForm.addEventListener("submit", handleProfileFormSubmit);
 
-profileAddButton.addEventListener("click", function () {
+profileAddButton.addEventListener("click", () => {
   openModal(newCardModal);
 });
-newCardCloseButton.addEventListener("click", function () {
+newCardCloseButton.addEventListener("click", () => {
   closeModal(newCardModal);
 });
 newCardForm.addEventListener("submit", handleCardFormSubmit);
 
-imageModalCloseButton.addEventListener("click", function () {
+imageModalCloseButton.addEventListener("click", () => {
   closeModal(imageModal);
 });
 
-initialCards.forEach(function (card) {
+editProfileModal.addEventListener("mousedown", handleOverlayClick);
+newCardModal.addEventListener("mousedown", handleOverlayClick);
+imageModal.addEventListener("mousedown", handleOverlayClick);
+
+enableValidation(validationConfig);
+
+initialCards.forEach((card) => {
   renderCard(card.name, card.link, cardsContainer);
 });
