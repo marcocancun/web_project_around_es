@@ -134,11 +134,13 @@ function fillProfileForm() {
 
 function handleOpenEditModal() {
   fillProfileForm();
+  resetValidation(editProfileForm);
   openModal(editProfileModal);
 }
 
 function handleProfileFormSubmit(evt) {
   evt.preventDefault();
+  if (!editProfileForm.checkValidity()) return;
   profileName.textContent = nameInput.value;
   profileDescription.textContent = descriptionInput.value;
   closeModal(editProfileModal);
@@ -146,9 +148,11 @@ function handleProfileFormSubmit(evt) {
 
 function handleCardFormSubmit(evt) {
   evt.preventDefault();
+  if (!newCardForm.checkValidity()) return;
   renderCard(cardNameInput.value, cardLinkInput.value, cardsContainer);
   closeModal(newCardModal);
   evt.target.reset();
+  resetValidation(newCardForm);
 }
 
 function showInputError(formElement, inputElement, config) {
@@ -242,3 +246,9 @@ enableValidation(validationConfig);
 initialCards.forEach((card) => {
   renderCard(card.name, card.link, cardsContainer);
 });
+
+[editProfileModal, newCardModal, imageModal].forEach((modal) => {
+  modal.addEventListener("click", handleOverlayClick);
+});
+enableValidation(editProfileForm);
+enableValidation(newCardForm);
