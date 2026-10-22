@@ -81,6 +81,12 @@ function openModal(modal) {
 function closeModal(modal) {
   modal.classList.remove("popup_is-opened");
   document.removeEventListener("keydown", handleEscClose);
+
+  const formElement = modal.querySelector(validationConfig.formSelector);
+
+  if (formElement) {
+    resetValidation(formElement, validationConfig);
+  }
 }
 
 function handleOverlayClick(evt) {
@@ -134,7 +140,6 @@ function fillProfileForm() {
 
 function handleOpenEditModal() {
   fillProfileForm();
-  resetValidation(editProfileForm);
   openModal(editProfileModal);
 }
 
@@ -150,9 +155,8 @@ function handleCardFormSubmit(evt) {
   evt.preventDefault();
   if (!newCardForm.checkValidity()) return;
   renderCard(cardNameInput.value, cardLinkInput.value, cardsContainer);
-  closeModal(newCardModal);
   evt.target.reset();
-  resetValidation(newCardForm);
+  closeModal(newCardModal);
 }
 
 function showInputError(formElement, inputElement, config) {
@@ -191,6 +195,19 @@ function toggleButtonState(inputList, buttonElement, config) {
     buttonElement.classList.remove(config.inactiveButtonClass);
     buttonElement.disabled = false;
   }
+}
+
+function resetValidation(formElement, config) {
+  const inputList = Array.from(
+    formElement.querySelectorAll(config.inputSelector)
+  );
+  const buttonElement = formElement.querySelector(config.submitButtonSelector);
+
+  inputList.forEach((inputElement) => {
+    hideInputError(formElement, inputElement, config);
+  });
+
+  toggleButtonState(inputList, buttonElement, config);
 }
 
 function setEventListeners(formElement, config) {
@@ -247,8 +264,3 @@ initialCards.forEach((card) => {
   renderCard(card.name, card.link, cardsContainer);
 });
 
-[editProfileModal, newCardModal, imageModal].forEach((modal) => {
-  modal.addEventListener("click", handleOverlayClick);
-});
-enableValidation(editProfileForm);
-enableValidation(newCardForm);
