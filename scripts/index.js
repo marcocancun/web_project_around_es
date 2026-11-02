@@ -140,6 +140,7 @@ function fillProfileForm() {
 
 function handleOpenEditModal() {
   fillProfileForm();
+  resetValidation(editProfileForm, validationConfig);
   openModal(editProfileModal);
 }
 
@@ -243,6 +244,7 @@ editProfileCloseButton.addEventListener("click", () => {
 editProfileForm.addEventListener("submit", handleProfileFormSubmit);
 
 profileAddButton.addEventListener("click", () => {
+  resetValidation(newCardForm, validationConfig);
   openModal(newCardModal);
 });
 newCardCloseButton.addEventListener("click", () => {
