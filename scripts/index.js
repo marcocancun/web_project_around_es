@@ -1,6 +1,9 @@
 import Card from "./Card.js";
 import FormValidator from "./FormValidator.js";
-import { openPopup, closePopup } from "./utils.js";
+import Section from "./Section.js";
+import PopupWithImage from "./PopupWithImage.js";
+import PopupWithForm from "./PopupWithForm.js";
+import UserInfo from "./UserInfo.js";
 
 const initialCards = [
   {
@@ -37,114 +40,73 @@ const validationConfig = {
   errorClass: "popup__error_visible",
 };
 
-const cardsContainer = document.querySelector(".cards__list");
 const profileEditButton = document.querySelector(".profile__edit-button");
 const profileAddButton = document.querySelector(".profile__add-button");
-const profileName = document.querySelector(".profile__title");
-const profileDescription = document.querySelector(".profile__description");
-
-const editProfileModal = document.querySelector("#edit-popup");
-const editProfileCloseButton = editProfileModal.querySelector(".popup__close");
-const editProfileForm = editProfileModal.querySelector(".popup__form");
-const nameInput = editProfileModal.querySelector(".popup__input_type_name");
-const descriptionInput = editProfileModal.querySelector(
-  ".popup__input_type_description"
+const nameInput = document.querySelector("#edit-popup .popup__input_type_name");
+const descriptionInput = document.querySelector(
+  "#edit-popup .popup__input_type_description"
 );
+const editProfileForm = document.querySelector("#edit-profile-form");
+const newCardForm = document.querySelector("#new-card-form");
 
-const newCardModal = document.querySelector("#new-card-popup");
-const newCardCloseButton = newCardModal.querySelector(".popup__close");
-const newCardForm = newCardModal.querySelector(".popup__form");
-const cardNameInput = newCardModal.querySelector(".popup__input_type_card-name");
-const cardLinkInput = newCardModal.querySelector(".popup__input_type_url");
+const userInfo = new UserInfo({
+  nameSelector: ".profile__title",
+  descriptionSelector: ".profile__description",
+});
 
-const imageModal = document.querySelector("#image-popup");
-const imageModalCloseButton = imageModal.querySelector(".popup__close");
-const imageModalImage = imageModal.querySelector(".popup__image");
-const imageModalCaption = imageModal.querySelector(".popup__caption");
+const imagePopup = new PopupWithImage("#image-popup");
+imagePopup.setEventListeners();
 
-const editFormValidator = new FormValidator(validationConfig, editProfileForm);
-const newCardFormValidator = new FormValidator(validationConfig, newCardForm);
+const editProfilePopup = new PopupWithForm("#edit-popup", (formData) => {
+  userInfo.setUserInfo(formData);
+  editFormValidator.resetValidation();
+  editProfilePopup.close();
+});
+editProfilePopup.setEventListeners();
 
-editFormValidator.setEventListeners();
-newCardFormValidator.setEventListeners();
+const newCardPopup = new PopupWithForm("#new-card-popup", (formData) => {
+  cardsSection.addItem(
+    createCard({ name: formData["place-name"], link: formData.link })
+  );
+  newCardFormValidator.resetValidation();
+  newCardPopup.close();
+});
+newCardPopup.setEventListeners();
 
 function handleCardClick(cardData) {
-  imageModalImage.src = cardData.link;
-  imageModalImage.alt = cardData.name;
-  imageModalCaption.textContent = cardData.name;
-  openPopup(imageModal);
+  imagePopup.open(cardData);
 }
 
 function createCard(cardData) {
   return new Card(cardData, "#card-template", handleCardClick).generateCard();
 }
 
-function renderCard(cardData, container) {
-  container.prepend(createCard(cardData));
-}
-
-function handleOpenEditModal() {
-  nameInput.value = profileName.textContent;
-  descriptionInput.value = profileDescription.textContent;
-  editFormValidator.resetValidation();
-  openPopup(editProfileModal);
-}
-
-function handleProfileFormSubmit(evt) {
-  evt.preventDefault();
-
-  profileName.textContent = nameInput.value;
-  profileDescription.textContent = descriptionInput.value;
-
-  closePopup(editProfileModal);
-}
-
-function handleCardFormSubmit(evt) {
-  evt.preventDefault();
-
-  renderCard(
-    {
-      name: cardNameInput.value,
-      link: cardLinkInput.value,
+const cardsSection = new Section(
+  {
+    items: initialCards,
+    renderer: (cardData) => {
+      cardsSection.addItem(createCard(cardData));
     },
-    cardsContainer
-  );
+  },
+  ".cards__list"
+);
 
-  evt.target.reset();
-  newCardFormValidator.resetValidation();
-  closePopup(newCardModal);
-}
+const editFormValidator = new FormValidator(validationConfig, editProfileForm);
+const newCardFormValidator = new FormValidator(validationConfig, newCardForm);
+editFormValidator.setEventListeners();
+newCardFormValidator.setEventListeners();
 
-function handlePopupOverlayClick(evt) {
-  if (evt.target === evt.currentTarget) {
-    closePopup(evt.currentTarget);
-  }
-}
-
-profileEditButton.addEventListener("click", handleOpenEditModal);
-editProfileCloseButton.addEventListener("click", () => {
-  closePopup(editProfileModal);
+profileEditButton.addEventListener("click", () => {
+  const userData = userInfo.getUserInfo();
+  nameInput.value = userData.name;
+  descriptionInput.value = userData.description;
+  editFormValidator.resetValidation();
+  editProfilePopup.open();
 });
 
 profileAddButton.addEventListener("click", () => {
   newCardFormValidator.resetValidation();
-  openPopup(newCardModal);
-});
-newCardCloseButton.addEventListener("click", () => {
-  closePopup(newCardModal);
+  newCardPopup.open();
 });
 
-imageModalCloseButton.addEventListener("click", () => {
-  closePopup(imageModal);
-});
-
-editProfileForm.addEventListener("submit", handleProfileFormSubmit);
-newCardForm.addEventListener("submit", handleCardFormSubmit);
-
-editProfileModal.addEventListener("mousedown", handlePopupOverlayClick);
-newCardModal.addEventListener("mousedown", handlePopupOverlayClick);
-imageModal.addEventListener("mousedown", handlePopupOverlayClick);
-
-initialCards.forEach((cardData) => {
-  renderCard(cardData, cardsContainer);
-});
+cardsSection.renderItems();
