@@ -24,7 +24,11 @@ Los formularios cuentan con validación en tiempo real y los popups pueden cerra
 
 - `Card.js`: clase responsable de crear y controlar las tarjetas.
 - `FormValidator.js`: clase responsable de validar formularios.
-- `utils.js`: funciones reutilizables para abrir y cerrar popups.
+- `Section.js`: clase responsable de renderizar una lista de elementos en el contenedor.
+- `Popup.js`: clase base para abrir y cerrar ventanas emergentes.
+- `PopupWithImage.js`: clase que extiende `Popup` para mostrar imágenes en una ventana emergente.
+- `PopupWithForm.js`: clase que extiende `Popup` para los formularios de las ventanas emergentes.
+- `UserInfo.js`: clase responsable de mostrar y actualizar la información del perfil.
 - `index.js`: inicialización de la aplicación y conexión entre módulos.
 
 ## GitHub Pages
